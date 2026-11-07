@@ -47,21 +47,21 @@ function playBoard(ids) {
   for (const [i, [row, column]] of BOARD_CELLS.entries()) turn(ids[i], row, column);
 }
 
-describe('Piece ids', function() {
-  it('should map all 16 pieces to unique ids 0-15 and back', function() {
+describe('Piece ids', function () {
+  it('should map all 16 pieces to unique ids 0-15 and back', function () {
     const ids = Piece.makeAllPieces().map((p) => p.getId()).sort((a, b) => a - b);
     assert.deepEqual(ids, [...Array(16).keys()]);
     for (const id of ids) assert.equal(Piece.fromId(id).getId(), id);
   });
 });
 
-describe('Quarto line detection', function() {
-  describe('every line x every trait, with exactly one shared trait', function() {
+describe('Quarto line detection', function () {
+  describe('every line x every trait, with exactly one shared trait', function () {
     for (const { line, cells } of ALL_LINES) {
       for (const [bit, names] of TRAIT_BITS.entries()) {
         for (const value of [0, 1]) {
           const trait = names[value];
-          it(`${trait} quarto on ${line} ${JSON.stringify(cells[0])}`, function() {
+          it(`${trait} quarto on ${line} ${JSON.stringify(cells[0])}`, function () {
             Quarto.start();
             const pieces = piecesSharingOnly(bit, value);
             fill(cells, pieces);
@@ -79,7 +79,7 @@ describe('Quarto line detection', function() {
     }
   });
 
-  it('should report every trait a line shares', function() {
+  it('should report every trait a line shares', function () {
     Quarto.start();
     // ids 0, 2, 8, 10: all square and filled; height and color vary
     fill([[0, 0], [0, 1], [0, 2], [0, 3]], [0, 2, 8, 10]);
@@ -87,7 +87,7 @@ describe('Quarto line detection', function() {
     assert.deepEqual(found.properties.sort(), ['filled', 'square']);
   });
 
-  it('should report two lines when one move completes both', function() {
+  it('should report two lines when one move completes both', function () {
     Quarto.start();
     const dark = [8, 9, 10, 11, 12, 13, 14];
     fill([[0, 0], [0, 1], [0, 2], [1, 3], [2, 3], [3, 3]], dark);
@@ -96,20 +96,20 @@ describe('Quarto line detection', function() {
     assert.deepEqual(found, ['column', 'row']);
   });
 
-  it('should not be a quarto when a line has only three pieces', function() {
+  it('should not be a quarto when a line has only three pieces', function () {
     Quarto.start();
     fill([[0, 0], [0, 1], [0, 2]], [8, 9, 10]);
     assert.equal(Quarto.isQuarto(0, 2), false);
   });
 
-  it('should not be a quarto when four pieces share no trait', function() {
+  it('should not be a quarto when four pieces share no trait', function () {
     Quarto.start();
     // 0000 and 1111 differ on every bit, so nothing can be shared
     fill([[1, 0], [1, 1], [1, 2], [1, 3]], [0, 15, 3, 12]);
     for (let c = 0; c < 4; c++) assert.equal(Quarto.isQuarto(1, c), false);
   });
 
-  it('should not see a diagonal quarto from a cell that is not on that diagonal', function() {
+  it('should not see a diagonal quarto from a cell that is not on that diagonal', function () {
     Quarto.start();
     fill(ALL_LINES[9].cells, [8, 9, 10, 11]);
     Quarto.setPieceToGrid(0, 1, Piece.fromId(15));
@@ -118,14 +118,14 @@ describe('Quarto line detection', function() {
     assert.equal(Quarto.isQuarto(1, 1), false);
   });
 
-  it('should not see an anti-diagonal quarto from the main diagonal and vice versa', function() {
+  it('should not see an anti-diagonal quarto from the main diagonal and vice versa', function () {
     Quarto.start();
     fill(ALL_LINES[8].cells, [8, 9, 10, 11]);
     Quarto.setPieceToGrid(1, 2, Piece.fromId(0));
     assert.equal(Quarto.isQuarto(1, 2), false);
   });
 
-  it('should find no quarto anywhere on a full draw board', function() {
+  it('should find no quarto anywhere on a full draw board', function () {
     Quarto.start();
     fill(BOARD_CELLS, DRAW_BOARD);
     assert.equal(Quarto.isBoardFull(), true);
@@ -135,19 +135,19 @@ describe('Quarto line detection', function() {
   });
 });
 
-describe('Turn flow and claiming', function() {
-  beforeEach(function() {
+describe('Turn flow and claiming', function () {
+  beforeEach(function () {
     Quarto.start();
   });
 
-  it('should start in the give phase with nothing to claim', function() {
+  it('should start in the give phase with nothing to claim', function () {
     assert.equal(Quarto.phase, 0);
     assert.equal(Quarto.status, 'playing');
     assert.deepEqual(Quarto.claimQuarto(), { result: 'not-allowed', lines: [] });
     assert.equal(Quarto.status, 'playing');
   });
 
-  it('should enforce give -> place order', function() {
+  it('should enforce give -> place order', function () {
     assert.throws(() => Quarto.placePiece(0, 0), /Select a piece/);
     Quarto.selectPiece(5);
     assert.equal(Quarto.phase, 1);
@@ -157,13 +157,13 @@ describe('Turn flow and claiming', function() {
     assert.equal(Quarto.getPieceInGrid(0, 0).getId(), 5);
   });
 
-  it('should not allow giving a piece twice', function() {
+  it('should not allow giving a piece twice', function () {
     turn(5, 0, 0);
     assert.throws(() => Quarto.selectPiece(5), /No such piece/);
     assert.equal(Quarto.pieces.length, 15);
   });
 
-  it('should reject placing on an occupied cell without changing the last move', function() {
+  it('should reject placing on an occupied cell without changing the last move', function () {
     turn(8, 0, 0);
     Quarto.selectPiece(9);
     assert.throws(() => Quarto.placePiece(0, 0), /already populated/);
@@ -174,7 +174,7 @@ describe('Turn flow and claiming', function() {
     assert.deepEqual([Quarto.lastMove.row, Quarto.lastMove.column], [0, 1]);
   });
 
-  it('should win when claiming right after completing a quarto', function() {
+  it('should win when claiming right after completing a quarto', function () {
     turn(8, 0, 0);
     turn(9, 0, 1);
     turn(10, 0, 2);
@@ -188,7 +188,7 @@ describe('Turn flow and claiming', function() {
     assert.throws(() => Quarto.selectPiece(0), /game is over/);
   });
 
-  it('should forfeit a quarto once the next piece has been handed over', function() {
+  it('should forfeit a quarto once the next piece has been handed over', function () {
     turn(8, 0, 0);
     turn(9, 0, 1);
     turn(10, 0, 2);
@@ -201,7 +201,7 @@ describe('Turn flow and claiming', function() {
     assert.equal(Quarto.status, 'playing');
   });
 
-  it('should not let an off-diagonal move claim a missed diagonal quarto', function() {
+  it('should not let an off-diagonal move claim a missed diagonal quarto', function () {
     turn(8, 3, 0);
     turn(9, 2, 1);
     turn(10, 1, 2);
@@ -210,7 +210,26 @@ describe('Turn flow and claiming', function() {
     assert.equal(Quarto.claimQuarto().result, 'no-quarto');
   });
 
-  it('should keep the game going after a wrong claim', function() {
+  it('should report only the new line when a missed quarto is still on the board', function () {
+    // Row 0: dark & filled quarto, missed (the next piece is handed over)
+    turn(8, 0, 0);
+    turn(9, 0, 1);
+    turn(10, 0, 2);
+    turn(11, 0, 3);
+    // Column 3: 11 (on row 0), 1, 5, then 7 completes a round quarto
+    turn(1, 1, 3);
+    turn(5, 2, 3);
+    turn(7, 3, 3);
+    const claim = Quarto.claimQuarto();
+    assert.equal(claim.result, 'won');
+    assert.equal(claim.lines.length, 1);
+    assert.equal(claim.lines[0].line, 'column');
+    assert.deepEqual(claim.lines[0].properties, ['round']);
+  });
+
+
+
+  it('should keep the game going after a wrong claim', function () {
     turn(0, 0, 0);
     assert.equal(Quarto.claimQuarto().result, 'no-quarto');
     assert.equal(Quarto.status, 'playing');
@@ -218,14 +237,14 @@ describe('Turn flow and claiming', function() {
     Quarto.placePiece(1, 1);
   });
 
-  it('should end in a draw when the board fills without a quarto', function() {
+  it('should end in a draw when the board fills without a quarto', function () {
     playBoard(DRAW_BOARD);
     assert.equal(Quarto.pieces.length, 0);
     assert.equal(Quarto.claimQuarto().result, 'draw');
     assert.equal(Quarto.status, 'draw');
   });
 
-  it('should allow declaring a draw only on a full board', function() {
+  it('should allow declaring a draw only on a full board', function () {
     turn(0, 0, 0);
     assert.throws(() => Quarto.declareDraw(), /board is full/);
     Quarto.start();
@@ -234,7 +253,7 @@ describe('Turn flow and claiming', function() {
     assert.equal(Quarto.status, 'draw');
   });
 
-  it('should still allow winning with the very last piece', function() {
+  it('should still allow winning with the very last piece', function () {
     // Start from the draw board and swap some piece into the last cell (3,3)
     // until the 16th move completes a quarto
     const board = DRAW_BOARD.slice();

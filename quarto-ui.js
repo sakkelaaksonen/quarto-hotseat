@@ -195,6 +195,8 @@ const QuartoUI = {
           this.cell(row, column).classList.add('winning');
         }
       }
+      // The piece that made it: all winning lines meet here
+      this.cell(Quarto.lastMove.row, Quarto.lastMove.column).classList.add('winning-origin');
       // Just the shared traits, each once, e.g. "Quarto! Darks & Hollows"
       const traits = new Set(lines.flatMap((l) => l.properties));
       this.showMessage(MESSAGES.quarto([...traits].map((t) => TRAIT_NAMES[t]).join(' & ')));
