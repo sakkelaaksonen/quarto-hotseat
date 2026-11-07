@@ -48,13 +48,17 @@
     --tilt-x: 50deg;
     --tilt-z: 20deg;
     /* Screen size of everything drawn on the board plane, in board sides:
-       the board, the selected-piece square behind it (column 1, row -1) and
-       tall pieces rising from the back. The board's centre sits
-       --block-offset below the block's centre. Computed for the tilt above
-       and the piece heights; recompute if those change. */
+       the board, the selected-piece square behind it (column 1, row -1,
+       raised by --playbox-raise) and tall pieces rising from the back. The
+       board's centre sits --block-offset below the block's centre.
+       Computed for the tilt above, the piece heights and the raise;
+       recompute if those change. */
     --block-w: 1.282;
-    --block-h: 1.002;
-    --block-offset: 0.089;
+    --block-h: 1.061;
+    --block-offset: 0.118;
+    /* Height of the selected-piece pedestal, in cells (a focused board
+       cell rises 0.1) */
+    --playbox-raise: 0.35;
 
     --gap: clamp(0.5rem, 2vmin, 1.25rem);
     --radius: 0.5rem;
@@ -95,6 +99,11 @@
     --cell: #e6e6e6;
     --cell-border: #444;
     --board-accent: #8e1a7f;
+    /* Selected-piece pedestal sides: light like the square (the darkened
+       border colour is too heavy on white), shaded in steps for depth:
+       top #e6e6e6, front #dbdbdb, right #d0d0d0 */
+    --pedestal-front: #dbdbdb;
+    --pedestal-right: #d0d0d0;
 
     --light-top: #ce3bc2;
     --light-side-a: #b635ab;
@@ -492,8 +501,16 @@ button {
    row -1 (just behind the first row). It lives inside .grid, on the same
    lattice as the cells, so it shares the board's tilt and looks exactly
    like a board square; its piece is drawn just as it will be on the board.
-   Absolutely positioned, so it takes no part in the 4 x 4 grid. */
+   Absolutely positioned, so it takes no part in the 4 x 4 grid.
+   It stands on a pedestal (--playbox-raise cells high), so it can't be
+   mistaken for a playable square: lifted with the same in-plane shift as
+   the pieces, with a front and a right face hanging down to board level
+   (built like the square pieces' side faces). */
 .playbox {
+    --raise-l: calc(var(--board-cell) * var(--playbox-raise) * tan(var(--tilt-x)));
+    --raise-x: calc(var(--raise-l) * sin(var(--tilt-z)));
+    --raise-y: calc(var(--raise-l) * cos(var(--tilt-z)));
+
     position: absolute;
     left: calc(var(--board-pad) + 1 * (var(--board-cell) + var(--board-gap)));
     top: calc(var(--board-pad) - 1 * (var(--board-cell) + var(--board-gap)));
@@ -502,6 +519,36 @@ button {
     border: var(--cell-border-w) solid var(--cell-border);
     border-radius: 6%;
     background: var(--cell);
+    transform: translate(calc(-1 * var(--raise-x)), calc(-1 * var(--raise-y)));
+}
+
+/* Pedestal faces. Positioned from the padding box, hence the border
+   width offsets to start at the outer edge. */
+.playbox::before,
+.playbox::after {
+    content: "";
+    position: absolute;
+    transform-origin: 0 0;
+}
+
+/* Front face: the bottom edge swept down to the board */
+.playbox::before {
+    left: calc(-1 * var(--cell-border-w));
+    top: calc(var(--board-cell) - var(--cell-border-w));
+    width: var(--board-cell);
+    height: var(--raise-y);
+    transform: skewX(var(--tilt-z));
+    background: var(--pedestal-front, color-mix(in srgb, var(--cell-border), #000 20%));
+}
+
+/* Right face: the right edge swept down to the board */
+.playbox::after {
+    left: calc(var(--board-cell) - var(--cell-border-w));
+    top: calc(-1 * var(--cell-border-w));
+    width: var(--raise-x);
+    height: var(--board-cell);
+    transform: skewY(calc(90deg - var(--tilt-z)));
+    background: var(--pedestal-right, color-mix(in srgb, var(--cell-border), #000 45%));
 }
 
 /* ---------- Pool ----------
